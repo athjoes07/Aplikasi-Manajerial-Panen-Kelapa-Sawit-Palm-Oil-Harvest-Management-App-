@@ -1,0 +1,85 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function hasRole(role) {
+      return isSignedIn() && getUserData().role == role;
+    }
+
+    function isAdmin() {
+      return hasRole('ADMIN') || (isSignedIn() && request.auth.token.email == 'andrith866@gmail.com' && request.auth.token.email_verified == true);
+    }
+
+    function isManager() {
+      return hasRole('MANAGER') || isAdmin();
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // --- Users ---
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+    }
+
+    // --- Harvests ---
+    match /harvests/{harvestId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(harvestId);
+      allow update, delete: if isManager();
+    }
+
+    // --- Inventory ---
+    match /inventory/{itemId} {
+      allow read: if isSignedIn();
+      allow write: if isManager();
+    }
+
+    // --- Costs ---
+    match /costs/{costId} {
+      allow read: if isManager();
+      allow write: if isManager();
+    }
+
+    // --- Tasks ---
+    match /tasks/{taskId} {
+      allow read: if isSignedIn();
+      allow create, delete: if isManager();
+      allow update: if isSignedIn() && (isManager() || request.auth.uid == resource.data.assignedTo);
+    }
+
+    // --- Weather ---
+    match /weather/{recordId} {
+      allow read: if isSignedIn();
+      allow write: if isManager();
+    }
+
+    // --- Chats ---
+    match /chats/{chatId} {
+      allow read: if isSignedIn() && request.auth.uid in resource.data.participants;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && request.auth.uid in resource.data.participants;
+
+      match /messages/{messageId} {
+        allow read: if isSignedIn() && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants;
+        allow create: if isSignedIn() && request.resource.data.senderId == request.auth.uid;
+      }
+    }
+  }
+}

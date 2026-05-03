@@ -1,0 +1,141 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User account and role information.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["ADMIN", "MANAGER", "WORKER"] },
+        "language": { "type": "string", "enum": ["en", "id"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "email", "role"]
+    },
+    "Harvest": {
+      "title": "Harvest Record",
+      "description": "Records of oil palm harvests.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "format": "date-time" },
+        "palmType": { "type": "string" },
+        "bunches": { "type": "number" },
+        "weight": { "type": "number" },
+        "location": { "type": "string" },
+        "recordedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "palmType", "bunches", "recordedBy"]
+    },
+    "InventoryItem": {
+      "title": "Inventory Item",
+      "description": "Stock of fertilizers or pesticides.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "type": { "type": "string", "enum": ["FERTILIZER", "PESTICIDE"] },
+        "quantity": { "type": "number" },
+        "unit": { "type": "string" },
+        "minThreshold": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "type", "quantity", "unit"]
+    },
+    "CostRecord": {
+      "title": "Operational Cost",
+      "description": "Operational expenses related to the plantation.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "format": "date-time" },
+        "category": { "type": "string" },
+        "amount": { "type": "number" },
+        "description": { "type": "string" },
+        "recordedBy": { "type": "string" }
+      },
+      "required": ["date", "category", "amount", "recordedBy"]
+    },
+    "Task": {
+      "title": "Plantation Task",
+      "description": "Scheduled tasks like fertilizing or spraying.",
+      "type": "object",
+      "properties": {
+        "scheduledDate": { "type": "string", "format": "date-time" },
+        "type": { "type": "string", "enum": ["FERTILIZING", "SPRAYING", "PRUNING", "OTHER"] },
+        "status": { "type": "string", "enum": ["PENDING", "IN_PROGRESS", "COMPLETED", "CANCELLED"] },
+        "assignedTo": { "type": "string" },
+        "description": { "type": "string" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["scheduledDate", "type", "status"]
+    },
+    "WeatherRecord": {
+      "title": "Weather Record",
+      "description": "Daily weather patterns and impacts.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "format": "date-time" },
+        "temperature": { "type": "number" },
+        "rainfall": { "type": "number" },
+        "condition": { "type": "string" },
+        "impact": { "type": "string" },
+        "recordedBy": { "type": "string" }
+      },
+      "required": ["date", "condition", "recordedBy"]
+    },
+    "ChatMessage": {
+      "title": "Chat Message",
+      "description": "Messages for real-time interaction.",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string" },
+        "senderId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["text", "senderId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "users": {
+      "schema": "User",
+      "description": "System users collection."
+    },
+    "harvests": {
+      "schema": "Harvest",
+      "description": "Harvest records collection."
+    },
+    "inventory": {
+      "schema": "InventoryItem",
+      "description": "Stock items collection."
+    },
+    "costs": {
+      "schema": "CostRecord",
+      "description": "Financial records collection."
+    },
+    "tasks": {
+      "schema": "Task",
+      "description": "Maintenance tasks collection."
+    },
+    "weather": {
+      "schema": "WeatherRecord",
+      "description": "Weather tracking collection."
+    },
+    "chats": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "participants": { "type": "array", "items": { "type": "string" } },
+          "lastMessage": { "type": "string" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "description": "Chat sessions."
+    },
+    "chats/{chatId}/messages": {
+      "schema": "ChatMessage",
+      "description": "Messages within a chat."
+    }
+  }
+}
